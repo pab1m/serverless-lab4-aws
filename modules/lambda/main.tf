@@ -39,7 +39,8 @@ resource "aws_iam_role_policy" "dynamodb_access" {
       Effect = "Allow"
       Action = [
         "dynamodb:GetItem",
-        "dynamodb:PutItem"
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem"
       ]
       Resource = var.dynamodb_table_arn
     }]
@@ -56,6 +57,22 @@ resource "aws_iam_role_policy" "sqs_access" {
       Effect   = "Allow"
       Action   = ["sqs:SendMessage"]
       Resource = var.sqs_queue_arn
+    }]
+  })
+}
+
+resource "aws_iam_role_policy" "comprehend_access" {
+  name = "${var.function_name}-comprehend-policy"
+  role = aws_iam_role.lambda_exec.id
+
+  policy = jsonencode({
+    Version = "2012-10-17"
+    Statement = [{
+      Effect = "Allow"
+      Action = [
+        "comprehend:DetectEntities"
+      ]
+      Resource = "*"
     }]
   })
 }
